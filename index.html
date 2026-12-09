@@ -79,7 +79,11 @@
   .panel + .panel { margin-top: 24px; }
   h2 { font-size: 19px; margin: 0 0 8px; }
   .generator-description { color: var(--text-muted); font-size: 14px; margin: 0 0 20px; }
-  #generatedHash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  #generatedHash {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(10px, 2.8vw, 14px);
+  }
+  @media (max-width: 480px) { section.panel { padding: 20px; } }
 
   form { display: flex; flex-direction: column; gap: 20px; }
   .field label {
