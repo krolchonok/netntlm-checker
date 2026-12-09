@@ -17,6 +17,13 @@ backend and no network calls, so it works fully offline.
 It's also a plain static file, so it can be hosted anywhere that serves
 static assets (GitHub Pages, S3, nginx, ...) with zero configuration.
 
+The **NTLM (MD4) generator** produces a raw NT hash from a password:
+`MD4(UTF-16LE(password))`, as 32 lowercase hexadecimal characters. Spaces
+and Unicode are preserved; an empty input generates the empty-password hash.
+Use the copy button to copy only the hash. Generation also works offline.
+
+Run the NT-hash regression vectors with `node --test test/*.test.cjs`.
+
 ## Hash formats
 
 - **NetNTLMv1** (`hashcat -m 5500`, including the ESS/NTLM2-Session variant):

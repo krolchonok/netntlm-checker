@@ -76,6 +76,10 @@
     background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius);
     padding: 28px;
   }
+  .panel + .panel { margin-top: 24px; }
+  h2 { font-size: 19px; margin: 0 0 8px; }
+  .generator-description { color: var(--text-muted); font-size: 14px; margin: 0 0 20px; }
+  #generatedHash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
   form { display: flex; flex-direction: column; gap: 20px; }
   .field label {
@@ -181,6 +185,30 @@
 
       <div id="resultWrap"></div>
     </div>
+
+    <section class="panel" aria-labelledby="generatorTitle">
+      <h2 id="generatorTitle">Генератор NTLM (MD4)</h2>
+      <p class="generator-description">Чистый NT-хеш пароля: MD4(UTF-16LE), 32 hex-символа.</p>
+      <form id="generateForm">
+        <div class="field">
+          <label for="generatePassword">Пароль</label>
+          <input id="generatePassword" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Введите пароль">
+          <span class="hint">Пробелы учитываются. Пустое поле — хеш пустого пароля.</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-text" id="clearGenerateBtn">Очистить</button>
+          <button type="submit" class="btn">Сгенерировать</button>
+        </div>
+        <div class="field">
+          <label for="generatedHash">NT-хеш</label>
+          <input id="generatedHash" type="text" readonly spellcheck="false" placeholder="32 hex-символа">
+          <div class="actions">
+            <span id="copyStatus" class="hint" role="status"></span>
+            <button type="button" class="btn-text" id="copyHashBtn" disabled>Копировать</button>
+          </div>
+        </div>
+      </form>
+    </section>
 
     <footer>MD4/DES/MD5 считаются локально на чистом JS &mdash; ничего не уходит в сеть.</footer>
   </main>
@@ -503,6 +531,42 @@
     }
 
     /* ===== UI wiring ===== */
+    const generatePasswordEl = document.getElementById('generatePassword');
+    const generatedHashEl = document.getElementById('generatedHash');
+    const copyHashBtn = document.getElementById('copyHashBtn');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function clearGeneratedHash() {
+      generatedHashEl.value = '';
+      copyHashBtn.disabled = true;
+      copyStatus.textContent = '';
+    }
+    generatePasswordEl.addEventListener('input', clearGeneratedHash);
+    document.getElementById('generateForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      generatedHashEl.value = bytesToHex(ntHash(generatePasswordEl.value));
+      copyHashBtn.disabled = false;
+      copyStatus.textContent = '';
+    });
+    document.getElementById('clearGenerateBtn').addEventListener('click', function () {
+      generatePasswordEl.value = '';
+      clearGeneratedHash();
+      generatePasswordEl.focus();
+    });
+    copyHashBtn.addEventListener('click', async function () {
+      const hash = generatedHashEl.value;
+      if (!hash) return;
+      try {
+        await navigator.clipboard.writeText(hash);
+        if (generatedHashEl.value === hash) copyStatus.textContent = 'Скопировано';
+      } catch (e) {
+        if (generatedHashEl.value !== hash) return;
+        generatedHashEl.focus();
+        generatedHashEl.select();
+        copyStatus.textContent = 'Нажмите Ctrl+C / ⌘C';
+      }
+    });
+
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
